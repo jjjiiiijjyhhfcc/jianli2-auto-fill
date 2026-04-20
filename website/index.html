@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自动填简历 - 智能简历填写助手</title>
+  <meta name="description" content="AI自动识别招聘官网表单，一键填写简历，30分钟变3分钟。集成AI找工作，智能匹配岗位。" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon">💼</span> 自动填简历
+      </a>
+      <nav class="nav-links">
+        <a href="#features">核心能力</a>
+        <a href="#how">使用流程</a>
+        <a href="#scenes">适用场景</a>
+        <a href="./job-ai.html">AI找工作</a>
+        <a class="btn btn-primary btn-sm" href="./job-ai.html">开始使用</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-left">
+          <div class="hero-badge">Chrome 浏览器插件 · Manifest V3</div>
+          <h1>投简历从 <span class="text-gradient">30分钟</span> 缩短到 <span class="text-gradient">3分钟</span></h1>
+          <p class="hero-text">AI 自动识别企业招聘官网的表单字段，读取你的简历并完成一键填写。你专注判断岗位值不值得投，重复输入交给插件。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="./job-ai.html">体验 AI 找工作 →</a>
+            <a class="btn btn-secondary btn-lg" href="#features">了解插件功能</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <strong>42</strong>
+              <span>表单字段自动识别</span>
+            </div>
+            <div class="hero-stat">
+              <strong>19</strong>
+              <span>字段类型覆盖</span>
+            </div>
+            <div class="hero-stat">
+              <strong>1键</strong>
+              <span>完成全部填写</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="mock-window">
+            <div class="mock-titlebar">
+              <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              <span class="mock-url"> careers.company.com/apply</span>
+            </div>
+            <div class="mock-body">
+              <div class="mock-sidebar">
+                <div class="mock-logo">💼 自动填简历</div>
+                <div class="mock-field">
+                  <span class="mock-label">当前简历</span>
+                  <span class="mock-value">张三_前端开发.pdf</span>
+                </div>
+                <div class="mock-field">
+                  <span class="mock-label">识别字段</span>
+                  <span class="mock-value highlight">42 个</span>
+                </div>
+                <div class="mock-field">
+                  <span class="mock-label">已匹配</span>
+                  <span class="mock-value success">37 项</span>
+                </div>
+                <div class="mock-btn">⚡ 一键填写</div>
+              </div>
+              <div class="mock-form">
+                <div class="mock-row filled"><span>姓名</span><span class="status ok">张三 ✓</span></div>
+                <div class="mock-row filled"><span>手机号</span><span class="status ok">138****6789 ✓</span></div>
+                <div class="mock-row filled"><span>学历</span><span class="status ok">本科 ✓</span></div>
+                <div class="mock-row filled"><span>毕业院校</span><span class="status ok">浙江大学 ✓</span></div>
+                <div class="mock-row optimized"><span>项目经历</span><span class="status ai">AI优化 ✓</span></div>
+                <div class="mock-row filled"><span>工作年限</span><span class="status ok">2年 ✓</span></div>
+                <div class="mock-row pending"><span>期望薪资</span><span class="status wait">待确认</span></div>
+                <div class="mock-row filled"><span>邮箱</span><span class="status ok">zhang***@gmail.com ✓</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">核心能力</span>
+          <h2>不只是简历上传器，是完整投递提效工具链</h2>
+          <p class="section-desc">从简历解析到表单填写，从智能记忆到简历优化，覆盖投递全流程</p>
+        </div>
+        <div class="feature-grid">
+          <article class="surface feature-card">
+            <div class="feature-icon">🔍</div>
+            <h3>智能识别招聘表单</h3>
+            <p>支持姓名、教育、工作经历、联系方式等 19 种字段类型，兼容字节/飞书、Element UI、MTD 等主流组件库。</p>
+          </article>
+          <article class="surface feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>一键自动填写</h3>
+            <p>AI 分析简历 + 页面字段，自动补全申请信息，支持文本框、下拉框、单选、日期选择器、自定义组件。</p>
+          </article>
+          <article class="surface feature-card">
+            <div class="feature-icon">✨</div>
+            <h3>专岗简历优化</h3>
+            <p>输入公司名和职位名，AI 针对性重写简历内容，让经历表达更贴合岗位 JD 要求。</p>
+          </article>
+          <article class="surface feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>长期记忆补全</h3>
+            <p>户籍、政治面貌、证书、到岗时间等简历外字段，填一次永久复用，支持 200+ 记忆键值。</p>
+          </article>
+          <article class="surface feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>多格式简历解析</h3>
+            <p>支持 PDF、DOCX、TXT、Markdown 四种格式上传，自定义二进制解析器，无需外部依赖。</p>
+          </article>
+          <article class="surface feature-card">
+            <div class="feature-icon">↩️</div>
+            <h3>一键撤销回滚</h3>
+            <p>填写前自动保存表单快照，不满意可一键还原，配合绿色高亮可视化已填字段。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="section alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">使用流程</span>
+          <h2>三步完成投递</h2>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h3>上传简历</h3>
+              <p>在插件面板中上传你的简历文件（PDF/DOCX/TXT/MD），支持多份简历管理切换。</p>
+            </div>
+          </div>
+          <div class="step-arrow">→</div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h3>打开招聘页面</h3>
+              <p>访问任意企业招聘官网的简历填写页面，插件自动检测表单并显示浮动按钮。</p>
+            </div>
+          </div>
+          <div class="step-arrow">→</div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h3>一键填写</h3>
+              <p>点击浮动按钮，AI 瞬间完成全部匹配填写，只需复核关键项即可提交。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scenes -->
+    <section id="scenes" class="section">
+      <div class="container split">
+        <div>
+          <span class="eyebrow">适用场景</span>
+          <h2>校招、社招、海投、精投，全覆盖</h2>
+          <p>当你需要在多个官网反复提交相似信息时，插件负责执行重复动作；当你想更快找到适合的岗位，AI 找工作模块先筛再投。</p>
+          <a class="btn btn-primary" href="./job-ai.html" style="margin-top:20px">试试 AI 找工作</a>
+        </div>
+        <div class="surface checklist">
+          <div class="check-item"><span class="check-icon">✓</span>企业官网简历表单自动填充</div>
+          <div class="check-item"><span class="check-icon">✓</span>校招季批量筛选适合岗位</div>
+          <div class="check-item"><span class="check-icon">✓</span>针对目标岗位优化项目经历</div>
+          <div class="check-item"><span class="check-icon">✓</span>对比不同公司与岗位要求</div>
+          <div class="check-item"><span class="check-icon">✓</span>央国企、大厂、外企全覆盖</div>
+          <div class="check-item"><span class="check-icon">✓</span>智能记忆跨站点复用</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section cta-section">
+      <div class="container cta surface">
+        <div>
+          <span class="eyebrow">AI 找工作</span>
+          <h2>先理解你的简历，再替你筛选岗位</h2>
+          <p>AI 分析简历画像 → 智能推荐求职路径 → 多维度筛选 → 实时岗位匹配，每 6 小时自动更新岗位库。</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="./job-ai.html">进入 AI 找工作 →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>自动填简历 · 智能简历填写助手</span>
+      <span class="footer-muted">v1.1.0 · Chrome Manifest V3</span>
+    </div>
+  </footer>
+</body>
+</html>

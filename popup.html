@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自动填简历</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <img src="icons/icon48.png" alt="logo" class="logo">
+        <h1>自动填简历</h1>
+      </div>
+      <span class="version">v1.1</span>
+    </header>
+
+    <div class="settings-panel">
+      <h2 class="settings-title">设置</h2>
+
+      <div class="form-group">
+        <label>悬浮按钮显示方式</label>
+        <select id="float-mode">
+          <option value="smart">智能识别（默认）</option>
+          <option value="always">常驻显示</option>
+          <option value="hidden">隐藏</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>API Key <small class="hint">(必填)</small> <span id="api-key-status"></span></label>
+        <input type="password" id="api-key-override" placeholder="sk-..." />
+      </div>
+
+      <div class="form-group">
+        <label>API Base URL</label>
+        <input type="text" id="api-base-override" placeholder="https://resonance.fun/v1" />
+      </div>
+
+      <div class="form-group">
+        <label>模型名称</label>
+        <input type="text" id="model-override" placeholder="MiniMax-M2.7" />
+      </div>
+
+      <div class="btn-group">
+        <button id="btn-save-settings" class="btn btn-primary">保存设置</button>
+        <button id="btn-clear-data" class="btn btn-danger">清除全部数据</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-group">
+        <label>简历状态</label>
+        <div id="resume-status" class="status-info">加载中…</div>
+      </div>
+
+      <div class="about-section">
+        <p>自动填简历 v1.1</p>
+        <p class="hint">AI自动识别并填写招聘官网简历表单</p>
+        <a href="https://www.qiuzhifangzhou.com/" target="_blank">访问官网</a>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span id="status-text">就绪</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI智能求职助手 - 简历分析 | 岗位推荐 | 投递管理</title>
+  <meta name="description" content="上传简历，AI智能分析你的求职画像，自动匹配最合适的岗位。支持收藏管理、投递追踪、薪资分析，让找工作更高效。" />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- mammoth.js for DOCX parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon">🎯</span> AI智能求职
+      </a>
+      <nav class="nav-links">
+        <a href="./index.html">首页</a>
+        <a href="#features">核心能力</a>
+        <a href="#scenes">适用场景</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="job-page">
+    <!-- Hero -->
+    <section class="job-hero">
+      <div class="container">
+        <span class="eyebrow">🎯 AI智能求职</span>
+        <h1>先读懂你，再智能匹配</h1>
+        <p class="hero-text">上传简历，AI 深度分析你的竞争力画像，自动推荐最匹配的岗位。收藏管理、投递追踪、薪资洞察，让求职更高效。</p>
+      </div>
+    </section>
+
+    <!-- Main Layout -->
+    <section class="section" style="padding-top:32px">
+      <div class="container job-layout">
+
+        <!-- Sidebar -->
+        <aside class="surface sidebar">
+          <h2>📋 简历分析</h2>
+
+          <!-- 简历上传 -->
+          <div class="resume-upload-area" id="uploadArea">
+            <input type="file" id="resumeFile" accept=".pdf,.docx,.txt,.md" />
+            <div class="upload-icon">📄</div>
+            <div id="uploadText">上传简历<br><small style="font-size:11px;color:#999">PDF / DOCX / TXT / MD</small></div>
+          </div>
+          <div id="resumeInfo" style="display:none;padding:10px 20px;font-size:12px;color:#22c55e;font-weight:600;"></div>
+          <div class="analyze-loading" id="analyzeLoading"></div>
+          <button class="resume-analyze-btn" id="analyzeBtn" disabled>🤖 AI 分析简历</button>
+
+          <!-- 简历摘要（分析后显示） -->
+          <div id="profileSummary" class="summary-block" style="display:none;margin-top:12px;"></div>
+
+          <h3>🎯 求职路径</h3>
+          <div class="pill-group" id="pathOptions">
+            <span class="pill active" data-id="major">按专业</span>
+            <span class="pill" data-id="nolimit">不限专业</span>
+            <span class="pill" data-id="soe">央国企</span>
+            <span class="pill" data-id="role">按岗位</span>
+            <span class="pill" data-id="industry">按行业</span>
+          </div>
+
+          <h3>🔍 筛选条件</h3>
+          <div class="sidebar-filter-row">
+            <label class="field-label" for="cityFilter">城市</label>
+            <select id="cityFilter"><option value="">全部城市</option></select>
+          </div>
+          <div class="sidebar-filter-row">
+            <label class="field-label" for="eduFilter">学历</label>
+            <select id="eduFilter"><option value="">不限学历</option></select>
+          </div>
+          <div class="sidebar-filter-row">
+            <label class="field-label" for="matchFilter">匹配度</label>
+            <select id="matchFilter">
+              <option value="">不限</option>
+              <option value="80">高匹配（≥80%）</option>
+              <option value="70">较好匹配（≥70%）</option>
+            </select>
+          </div>
+          <div class="sidebar-filter-row">
+            <label class="field-label" for="companyFilter">公司偏好</label>
+            <select id="companyFilter">
+              <option value="">不限</option>
+              <option value="央国企">央国企</option>
+              <option value="大厂">大厂（上市）</option>
+              <option value="高信用分">高信用分（≥950）</option>
+              <option value="科技型">科技型</option>
+            </select>
+          </div>
+
+          <!-- 收藏管理 -->
+          <div id="favoritesSection" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--c-border);">
+            <h3 style="font-size:14px;font-weight:700;color:var(--c-text);margin-bottom:10px;">⭐ 我的收藏</h3>
+            <div id="favoritesList" style="font-size:12px;color:var(--c-muted);">
+              暂无收藏
+            </div>
+          </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-area">
+          <!-- Search Bar -->
+          <div class="surface search-bar">
+            <div class="search-bar-left">
+              <p class="search-title">🔎 岗位搜索</p>
+              <p class="search-subtitle">支持公司名、职位、技能关键词搜索，实时返回结果</p>
+            </div>
+            <div class="search-controls">
+              <input id="keywordInput" type="text" placeholder="搜索公司 / 职位 / 技能关键词..." />
+              <button class="btn btn-primary" id="searchBtn">搜索</button>
+              <label class="checkbox-inline" style="font-size:13px;white-space:nowrap;color:#666">
+                <input id="strictToggle" type="checkbox" />
+                <span>仅当前路径</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Metrics -->
+          <div class="metrics">
+            <div class="surface metric">
+              <span>岗位总数</span>
+              <strong id="totalCount">—</strong>
+            </div>
+            <div class="surface metric sub">
+              <span>高匹配岗位</span>
+              <strong id="highMatchCount">—</strong>
+            </div>
+            <div class="surface metric">
+              <span>优质企业</span>
+              <strong id="qualityCount">—</strong>
+            </div>
+          </div>
+
+          <!-- 薪资洞察面板 -->
+          <div id="salaryPanel" class="surface" style="display:none;">
+            <h3 style="font-size:16px;margin-bottom:12px;">💰 薪资洞察</h3>
+            <div id="salaryContent">
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+                <div style="text-align:center;padding:12px;background:#f7f8fa;border-radius:8px;">
+                  <div style="font-size:11px;color:var(--c-muted);margin-bottom:4px;">最低薪资</div>
+                  <div id="salaryMin" style="font-size:20px;font-weight:700;color:#f59e0b;">—</div>
+                </div>
+                <div style="text-align:center;padding:12px;background:#f7f8fa;border-radius:8px;">
+                  <div style="font-size:11px;color:var(--c-muted);margin-bottom:4px;">平均薪资</div>
+                  <div id="salaryAvg" style="font-size:20px;font-weight:700;color:#22c55e;">—</div>
+                </div>
+                <div style="text-align:center;padding:12px;background:#f7f8fa;border-radius:8px;">
+                  <div style="font-size:11px;color:var(--c-muted);margin-bottom:4px;">最高薪资</div>
+                  <div id="salaryMax" style="font-size:20px;font-weight:700;color:#ef4444;">—</div>
+                </div>
+              </div>
+              <div id="salaryRange" style="margin-top:12px;font-size:12px;color:var(--c-muted);text-align:center;"></div>
+            </div>
+          </div>
+
+          <!-- Channels -->
+          <div class="surface channels">
+            <h3>📡 岗位来源监控</h3>
+            <div class="channel-list">
+              <span>8000+ 企业官网</span>
+              <span>国资委 / 人社部 / 事业单位</span>
+              <span>Boss直聘 / 智联 / 国聘 / 猎聘</span>
+              <span>985 / 211 高校就业办</span>
+              <span>微信公众号求职号</span>
+            </div>
+          </div>
+
+          <!-- Results -->
+          <div class="surface results-panel">
+            <div class="results-head">
+              <div>
+                <h2 id="resultsTitle">📋 岗位检索结果</h2>
+                <p id="resultsHint">已根据匹配度自动排序 · 每6小时自动更新</p>
+              </div>
+              <div class="results-meta">
+                <span class="last-scrape" id="lastScrapeInfo"></span>
+              </div>
+            </div>
+            <div id="jobList" class="job-list"></div>
+            <div id="pagination" class="pagination"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 岗位详情弹窗 -->
+  <div class="modal-overlay" id="jobModal">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose">×</button>
+      <div class="modal-header">
+        <h2 id="modalTitle"></h2>
+        <p class="modal-company" id="modalCompany"></p>
+      </div>
+      <div class="modal-tags" id="modalTags"></div>
+      <div class="modal-grid">
+        <div class="modal-meta">
+          <div class="modal-meta-item"><span class="meta-label">💰 薪资</span><strong id="modalSalary">—</strong></div>
+          <div class="modal-meta-item"><span class="meta-label">📍 城市</span><strong id="modalCity">—</strong></div>
+          <div class="modal-meta-item"><span class="meta-label">🎓 学历</span><strong id="modalEdu">—</strong></div>
+          <div class="modal-meta-item"><span class="meta-label">🏢 来源</span><strong id="modalSource">—</strong></div>
+          <div class="modal-meta-item"><span class="meta-label">⭐ 匹配度</span><strong id="modalMatch">—</strong></div>
+          <div class="modal-meta-item"><span class="meta-label">🏅 信用分</span><strong id="modalCredit">—</strong></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <h3>📝 岗位描述</h3>
+        <p id="modalDesc"></p>
+      </div>
+      <div class="modal-apply" id="modalApplySection">
+        <a class="btn btn-primary btn-apply" id="modalApplyBtn" href="#" target="_blank">前往报名/投递 →</a>
+      </div>
+      <div class="modal-apply" id="modalNoApplySection" style="display:none">
+        <p class="no-apply-hint">⚠️ 该岗位暂无公开报名链接，请访问企业官网投递。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+  </div>
+
+  <script>
+(function() {
+  'use strict';
+
+  const API_BASE = window.location.origin;
+  let state = {
+    profile: null,
+    resumeText: '',
+    path: 'major',
+    keyword: '',
+    strict: false,
+    city: '',
+    edu: '',
+    matchMin: '',
+    companyType: '',
+    page: 1,
+    perPage: 10,
+    total: 0,
+    pages: 0,
+    lastScrape: null,
+    favorites: JSON.parse(localStorage.getItem('job_favorites') || '[]'),
+    appliedJobs: JSON.parse(localStorage.getItem('applied_jobs') || '{}'),
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  // ── 初始化 ───────────────────────────────────────────────────────
+  async function init() {
+    await loadFilters();
+    await loadStats();
+    await loadJobs();
+    bindEvents();
+    updateLastScrapeInfo();
+    renderFavorites();
+  }
+
+  // ── 加载筛选选项 ──────────────────────────────────────────────────
+  async function loadFilters() {
+    try {
+      const res = await fetch(API_BASE + '/api/filters');
+      const data = await res.json();
+      if (!data.ok) return;
+
+      populateSelect('cityFilter', [{v:'',l:'全部城市'}].concat(data.cities.map(c=>({v:c,l:c}))));
+      populateSelect('eduFilter', [{v:'',l:'不限学历'}].concat(data.educations.map(e=>({v:e,l:e}))));
+    } catch(e) {
+      // 降级使用默认值
+    }
+  }
+
+  function populateSelect(id, options) {
+    const sel = $(`#${id}`);
+    sel.innerHTML = options.map(o => `<option value="${o.v}">${o.l}</option>`).join('');
+  }
+
+  // ── 加载统计数据 ──────────────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const res = await fetch(API_BASE + '/api/stats');
+      const data = await res.json();
+      if (!data.ok) return;
+      $('#totalCount').textContent = data.total_jobs;
+      $('#highMatchCount').textContent = data.high_match_jobs;
+      $('#qualityCount').textContent = data.quality_jobs;
+      if (data.last_scrape) {
+        state.lastScrape = data.last_scrape;
+      }
+    } catch(e) {}
+  }
+
+  // ── 加载岗位列表 ──────────────────────────────────────────────────
+  async function loadJobs() {
+    showLoading(true);
+    try {
+      const params = new URLSearchParams({
+        page: state.page,
+        per_page: state.perPage,
+      });
+      if (state.path) params.set('path', state.path);
+      if (state.keyword) params.set('keyword', state.keyword);
+      if (state.city) params.set('city', state.city);
+      if (state.edu) params.set('edu', state.edu);
+      if (state.matchMin) params.set('match_min', state.matchMin);
+      if (state.companyType) params.set('company_type', state.companyType);
+
+      const res = await fetch(API_BASE + '/api/jobs?' + params.toString());
+      const data = await res.json();
+
+      if (data.ok) {
+        state.total = data.total;
+        state.pages = data.pages;
+        // 注入投递状态
+        data.jobs.forEach(j => {
+          j.apply_status = state.appliedJobs[j.id] || null;
+        });
+        renderJobs(data.jobs);
+        renderPagination();
+        updateResultsTitle();
+        updateSalaryInsight(data.jobs);
+      } else {
+        renderEmpty('加载失败，请稍后重试');
+      }
+    } catch(e) {
+      renderEmpty('网络异常，请检查后端服务是否启动');
+    } finally {
+      showLoading(false);
+    }
+  }
+
+  // ── 渲染岗位列表 ──────────────────────────────────────────────────
+  function renderJobs(jobs) {
+    const list = $('#jobList');
+    if (!jobs || jobs.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div>暂无匹配岗位，请调整筛选条件后重试</div>`;
+      return;
+    }
+    list.innerHTML = jobs.map((job, idx) => {
+      const tags = Array.isArray(job.tags) ? job.tags : [];
+      const matchColor = job.match >= 85 ? '#22c55e' : job.match >= 70 ? '#4361ee' : '#f59e0b';
+      const hasApplyUrl = job.apply_url && job.apply_url.length > 5 && job.apply_url !== '#';
+      const isFav = state.favorites.includes(job.id);
+      const statusClass = job.apply_status ? `status-${job.apply_status}` : '';
+      return `<div class="job-card" data-id="${job.id}">
+        <div class="job-top">
+          <div>
+            <h3>${escHtml(job.title)}</h3>
+            <span class="job-company">${escHtml(job.company)}</span>
+          </div>
+          <div class="score">
+            <strong style="color:${matchColor}">${job.match}%</strong>
+            <span>人岗匹配</span>
+          </div>
+        </div>
+        <div class="tag-row">
+          ${tags.map(t => `<span class="tag">${escHtml(t)}</span>`).join('')}
+          <span class="meta">📍 ${escHtml(job.city)}</span>
+          <span class="meta">🎓 ${escHtml(job.edu)}</span>
+          <span class="meta">🏢 ${escHtml(job.source)}</span>
+          ${job.credit >= 950 ? '<span class="meta" style="background:#fef3c7;color:#92400e">⭐ 优质企业</span>' : ''}
+          ${isFav ? '<span class="meta" style="background:#fef3c7;color:#92400e">❤️ 已收藏</span>' : ''}
+          ${job.apply_status ? `<span class="status ${statusClass}">${getStatusText(job.apply_status)}</span>` : ''}
+        </div>
+        <p>${escHtml(job.desc || '')}</p>
+        <div class="job-footer">
+          ${job.salary ? `<span class="job-salary">💰 ${escHtml(job.salary)}</span>` : '<span></span>'}
+          <div class="job-actions">
+            <button class="job-detail-btn" onclick="showJobDetail(${idx})">查看详情</button>
+            <button class="job-detail-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite('${job.id}', '${escHtml(job.title)}', '${escHtml(job.company)}')">
+              ${isFav ? '❤️ 取消收藏' : '🤍 收藏'}
+            </button>
+            ${hasApplyUrl
+              ? `<a class="job-link" href="${escHtml(job.apply_url)}" target="_blank">前往报名 →</a>`
+              : `<button class="job-link" onclick="showJobDetail(${idx})">查看详情</button>`
+            }
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    // 将完整jobs数组存到window供弹窗使用
+    window._jobsCache = jobs;
+  }
+
+  function getStatusText(status) {
+    const map = { 'interested': '感兴趣', 'applied': '已投递', 'interview': '面试中', 'rejected': '不合适' };
+    return map[status] || status;
+  }
+
+  function renderEmpty(msg) {
+    $('#jobList').innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div>${msg}</div>`;
+    $('#pagination').innerHTML = '';
+  }
+
+  function renderPagination() {
+    const wrap = $('#pagination');
+    if (state.pages <= 1) { wrap.innerHTML = ''; return; }
+    let html = '';
+    html += `<button class="page-btn" ${state.page <= 1 ? 'disabled' : ''} onclick="goPage(${state.page - 1})">上一页</button>`;
+    for (let i = 1; i <= state.pages; i++) {
+      if (i === 1 || i === state.pages || (i >= state.page - 2 && i <= state.page + 2)) {
+        html += `<button class="page-btn ${i === state.page ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+      } else if (i === state.page - 3 || i === state.page + 3) {
+        html += `<span style="padding:6px;color:#999">...</span>`;
+      }
+    }
+    html += `<button class="page-btn" ${state.page >= state.pages ? 'disabled' : ''} onclick="goPage(${state.page + 1})">下一页</button>`;
+    wrap.innerHTML = html;
+  }
+
+  function updateResultsTitle() {
+    $('#resultsTitle').textContent = `📋 岗位检索结果（${state.total} 个）`;
+    $('#resultsHint').textContent = state.keyword
+      ? `关键词「${state.keyword}」的搜索结果`
+      : '已根据匹配度自动排序';
+  }
+
+  function updateLastScrapeInfo() {
+    const el = $('#lastScrapeInfo');
+    if (state.lastScrape && state.lastScrape.finished_at) {
+      const t = new Date(state.lastScrape.finished_at).toLocaleString('zh-CN');
+      el.textContent = `最近抓取：${t}（${state.lastScrape.jobs_new} 新 / ${state.lastScrape.jobs_found} 总）`;
+    } else {
+      el.textContent = '尚未手动抓取';
+    }
+  }
+
+  window.goPage = function(p) {
+    state.page = p;
+    loadJobs();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
+  // ── 岗位详情弹窗 ──────────────────────────────────────────────────
+  window.showJobDetail = function(idx) {
+    const job = window._jobsCache && window._jobsCache[idx];
+    if (!job) return;
+    const tags = Array.isArray(job.tags) ? job.tags : [];
+    const matchColor = job.match >= 85 ? '#22c55e' : job.match >= 70 ? '#4361ee' : '#f59e0b';
+    const hasApplyUrl = job.apply_url && job.apply_url.length > 5 && job.apply_url !== '#';
+    const isFav = state.favorites.includes(job.id);
+
+    $('#modalTitle').textContent = job.title;
+    $('#modalCompany').textContent = job.company;
+    $('#modalTags').innerHTML = tags.map(t => `<span class="tag">${escHtml(t)}</span>`).join('') +
+      (isFav ? '<span class="tag" style="background:#fef3c7;color:#92400e">❤️ 已收藏</span>' : '');
+    $('#modalSalary').textContent = job.salary || '面议';
+    $('#modalCity').textContent = job.city || '—';
+    $('#modalEdu').textContent = job.edu || '不限';
+    $('#modalSource').textContent = job.source || '—';
+    $('#modalMatch').innerHTML = `<strong style="color:${matchColor}">${job.match}%</strong>`;
+    $('#modalCredit').textContent = job.credit || '—';
+    $('#modalDesc').textContent = job.desc || '暂无详细描述';
+
+    // 收藏和投递状态按钮
+    const actionsDiv = document.createElement('div');
+    actionsDiv.style.cssText = 'display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;';
+    actionsDiv.innerHTML = `
+      <button class="btn btn-sm ${isFav ? 'btn-primary' : 'btn-secondary'}" onclick="toggleFavorite('${job.id}', '${escHtml(job.title)}', '${escHtml(job.company)}'); showJobDetail(${idx});">
+        ${isFav ? '❤️ 已收藏' : '🤍 收藏'}
+      </button>
+      <button class="btn btn-sm ${state.appliedJobs[job.id] === 'interested' ? 'btn-primary' : 'btn-secondary'}" onclick="setApplyStatus('${job.id}', 'interested')">
+        💡 感兴趣
+      </button>
+      <button class="btn btn-sm ${state.appliedJobs[job.id] === 'applied' ? 'btn-primary' : 'btn-secondary'}" onclick="setApplyStatus('${job.id}', 'applied')">
+        📮 已投递
+      </button>
+      <button class="btn btn-sm ${state.appliedJobs[job.id] === 'interview' ? 'btn-primary' : 'btn-secondary'}" onclick="setApplyStatus('${job.id}', 'interview')">
+        🎯 面试中
+      </button>
+      <button class="btn btn-sm ${state.appliedJobs[job.id] === 'rejected' ? 'btn-primary' : 'btn-secondary'}" onclick="setApplyStatus('${job.id}', 'rejected')">
+        ❌ 不合适
+      </button>
+    `;
+    $('#modalApplySection').insertBefore(actionsDiv, $('#modalApplySection').firstChild);
+
+    if (hasApplyUrl) {
+      $('#modalApplySection').style.display = 'block';
+      $('#modalNoApplySection').style.display = 'none';
+      $('#modalApplyBtn').href = job.apply_url;
+      $('#modalApplyBtn').textContent = `前往报名/投递 ${job.company} →`;
+      $('#modalApplyBtn').style.opacity = '1';
+      $('#modalApplyBtn').style.pointerEvents = 'auto';
+    } else {
+      $('#modalApplySection').style.display = 'block';
+      $('#modalNoApplySection').style.display = 'none';
+      $('#modalApplyBtn').textContent = '暂无报名链接';
+      $('#modalApplyBtn').style.opacity = '0.5';
+      $('#modalApplyBtn').style.pointerEvents = 'none';
+    }
+
+    $('#jobModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  };
+
+  function closeModal() {
+    $('#jobModal').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  $('#modalClose').addEventListener('click', closeModal);
+  $('#jobModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ── 简历分析 ──────────────────────────────────────────────────────
+  let resumeFileName = '';
+
+  $('#resumeFile').addEventListener('change', async function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    resumeFileName = file.name;
+
+    let text = '';
+    const ext = file.name.split('.').pop().toLowerCase();
+
+    if (ext === 'docx') {
+      // DOCX: use mammoth.js to extract text
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await mammoth.extractRawText({ arrayBuffer });
+        text = result.value;
+      } catch(err) {
+        alert('DOCX 文件解析失败，请转为 TXT 格式后重试');
+        return;
+      }
+    } else {
+      // TXT/MD: read directly
+      text = await file.text();
+    }
+
+    state.resumeText = text.substring(0, 5000);
+    $('#uploadText').innerHTML = `已选: ${file.name}<br><small style="font-size:11px;color:#22c55e">点击可重新选择</small>`;
+    $('#resumeInfo').textContent = `📄 ${(text.length/1000).toFixed(1)}K 字符`;
+    $('#resumeInfo').style.display = 'block';
+    $('#analyzeBtn').disabled = false;
+  });
+
+  $('#analyzeBtn').addEventListener('click', async function() {
+    if (!state.resumeText) return;
+    $('#analyzeLoading').classList.add('show');
+    $('#analyzeBtn').disabled = true;
+    try {
+      const res = await fetch(API_BASE + '/api/analyze-resume', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({resume_text: state.resumeText}),
+      });
+      const data = await res.json();
+      if (data.ok && data.profile) {
+        state.profile = data.profile;
+        renderProfileSummary(data.profile);
+      } else {
+        alert('AI 分析失败：' + (data.error || '请重试'));
+      }
+    } catch(e) {
+      alert('网络异常：' + e.message);
+    } finally {
+      $('#analyzeLoading').classList.remove('show');
+      $('#analyzeBtn').disabled = false;
+    }
+  });
+
+  function renderProfileSummary(profile) {
+    const el = $('#profileSummary');
+    const skills = Array.isArray(profile.skills) ? profile.skills.slice(0, 8) : [];
+    el.style.display = 'grid';
+    el.innerHTML = `
+      <div><strong>姓名：</strong>${escHtml(profile.name || '—')}</div>
+      <div><strong>学历：</strong>${escHtml(profile.edu || '—')}</div>
+      <div><strong>专业：</strong>${escHtml(profile.major || '—')}</div>
+      <div><strong>批次：</strong>${escHtml(profile.batch || '—')}</div>
+      <div><strong>工作年限：</strong>${profile.experience_years || 0} 年</div>
+      <div class="summary-tags">
+        ${skills.map(s => `<span class="summary-tag">${escHtml(s)}</span>`).join('')}
+      </div>
+      <div style="grid-column:1/-1;font-size:11px;color:#666;padding-top:4px;border-top:1px solid #dde4ff;margin-top:2px">
+        💡 ${escHtml(profile.summary || '')}
+      </div>
+    `;
+    // 自动设置匹配度
+    if (profile.target_positions && profile.target_positions.length > 0) {
+      state.keyword = profile.target_positions[0];
+      $('#keywordInput').value = state.keyword;
+    }
+  }
+
+  // ── 事件绑定 ──────────────────────────────────────────────────────
+  function bindEvents() {
+    // 求职路径
+    $$('#pathOptions .pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        $$('#pathOptions .pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        state.path = pill.dataset.id;
+        state.page = 1;
+        loadJobs();
+      });
+    });
+
+    // 关键词搜索
+    $('#searchBtn').addEventListener('click', () => {
+      state.keyword = $('#keywordInput').value.trim();
+      state.page = 1;
+      loadJobs();
+    });
+    $('#keywordInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        state.keyword = e.target.value.trim();
+        state.page = 1;
+        loadJobs();
+      }
+    });
+
+    // 严格路径
+    $('#strictToggle').addEventListener('change', e => {
+      state.strict = e.target.checked;
+      state.page = 1;
+      loadJobs();
+    });
+
+    // 筛选器
+    ['cityFilter', 'eduFilter', 'matchFilter', 'companyFilter'].forEach(id => {
+      $(`#${id}`).addEventListener('change', () => {
+        state.city = $('#cityFilter').value;
+        state.edu = $('#eduFilter').value;
+        state.matchMin = $('#matchFilter').value;
+        state.companyType = $('#companyFilter').value;
+        state.page = 1;
+        loadJobs();
+      });
+    });
+
+  }
+
+  // ── 工具 ──────────────────────────────────────────────────────────
+  function showLoading(show) {
+    $('#loadingOverlay').classList.toggle('show', show);
+  }
+
+  function escHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  // ── 薪资洞察 ──────────────────────────────────────────────────────
+  function updateSalaryInsight(jobs) {
+    const panel = $('#salaryPanel');
+    if (!jobs || jobs.length === 0) {
+      panel.style.display = 'none';
+      return;
+    }
+
+    // 提取薪资数据
+    const salaryData = jobs
+      .map(j => parseSalary(j.salary))
+      .filter(s => s > 0);
+
+    if (salaryData.length === 0) {
+      panel.style.display = 'none';
+      return;
+    }
+
+    panel.style.display = 'block';
+    const min = Math.min(...salaryData);
+    const max = Math.max(...salaryData);
+    const avg = Math.round(salaryData.reduce((a, b) => a + b, 0) / salaryData.length);
+
+    $('#salaryMin').textContent = min + 'k';
+    $('#salaryAvg').textContent = avg + 'k';
+    $('#salaryMax').textContent = max + 'k';
+    $('#salaryRange').textContent = `基于 ${salaryData.length} 个有薪资岗位的分析`;
+  }
+
+  function parseSalary(salary) {
+    if (!salary || salary === '面议' || salary === '') return 0;
+    // 尝试匹配 "15k-25k" 或 "15000-25000" 格式
+    const match = salary.match(/(\d+)[kK]?/);
+    if (match) {
+      let num = parseInt(match[1]);
+      // 如果数字小于100，认为是k单位
+      if (num < 100) num = num * 1000;
+      return Math.round(num / 1000); // 转换为k
+    }
+    return 0;
+  }
+
+  // ── 收藏管理 ──────────────────────────────────────────────────────
+  function toggleFavorite(id, title, company) {
+    const idx = state.favorites.indexOf(id);
+    if (idx > -1) {
+      state.favorites.splice(idx, 1);
+    } else {
+      state.favorites.push(id);
+    }
+    localStorage.setItem('job_favorites', JSON.stringify(state.favorites));
+    renderFavorites();
+    loadJobs(); // 重新渲染以更新收藏状态
+  }
+
+  function setApplyStatus(id, status) {
+    if (state.appliedJobs[id] === status) {
+      delete state.appliedJobs[id];
+    } else {
+      state.appliedJobs[id] = status;
+    }
+    localStorage.setItem('applied_jobs', JSON.stringify(state.appliedJobs));
+    loadJobs(); // 重新渲染以更新状态
+  }
+
+  function renderFavorites() {
+    const el = $('#favoritesList');
+    if (state.favorites.length === 0) {
+      el.innerHTML = '<span style="color:var(--c-muted)">暂无收藏</span>';
+      return;
+    }
+    const jobs = window._jobsCache || [];
+    const favJobs = jobs.filter(j => state.favorites.includes(j.id));
+    if (favJobs.length === 0) {
+      el.innerHTML = `<span style="color:var(--c-muted)">${state.favorites.length} 个收藏（加载中...）</span>`;
+      return;
+    }
+    el.innerHTML = favJobs.slice(0, 5).map(j =>
+      `<div style="padding:4px 0;border-bottom:1px solid #f0f0f5;display:flex;justify-content:space-between;align-items:center;">
+        <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;">${escHtml(j.title)}</span>
+        <button onclick="toggleFavorite('${j.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:10px;padding:2px 4px;">×</button>
+      </div>`
+    ).join('');
+    if (state.favorites.length > 5) {
+      el.innerHTML += `<div style="font-size:11px;color:var(--c-muted);padding-top:4px;">等 ${state.favorites.length} 个收藏</div>`;
+    }
+  }
+
+  // 启动
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+  </script>
+</body>
+</html>

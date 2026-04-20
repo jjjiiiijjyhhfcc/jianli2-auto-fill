@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "mac-use": {
+      "name": "mac-use",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=mac-use",
+      "source": "skillhub",
+      "version": "1.0.0"
+    }
+  }
+}
